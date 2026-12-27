@@ -28,48 +28,48 @@ from app.main import create_app
 
 # Every /api/v1 path currently published, mapped to its operations and
 # their success status codes. 38 paths / 45 operations.
-EXPECTED_OPERATIONS: dict[str, dict[str, str]] = {
-    "/api/v1/health/live": {"get": "200"},
-    "/api/v1/health/ready": {"get": "200"},
-    "/api/v1/health/info": {"get": "200"},
-    "/api/v1/auth/register": {"post": "201"},
-    "/api/v1/auth/login": {"post": "200"},
-    "/api/v1/auth/refresh": {"post": "200"},
-    "/api/v1/auth/me": {"get": "200"},
-    "/api/v1/auth/change-password": {"post": "200"},
-    "/api/v1/organizations/current": {"get": "200"},
-    "/api/v1/organizations/{organization_id}": {"get": "200"},
-    "/api/v1/users": {"get": "200", "post": "201"},
-    "/api/v1/users/{user_id}": {"get": "200"},
-    "/api/v1/users/{user_id}/role": {"patch": "200"},
-    "/api/v1/users/{user_id}/status": {"patch": "200"},
-    "/api/v1/products": {"get": "200", "post": "201"},
-    "/api/v1/shipments": {"get": "200", "post": "201"},
-    "/api/v1/shipments/{shipment_id}": {"get": "200"},
-    "/api/v1/shipments/{shipment_id}/status": {"patch": "200"},
+EXPECTED_OPERATIONS: dict[str, dict[str, int]] = {
+    "/api/v1/health/live": {"get": 200},
+    "/api/v1/health/ready": {"get": 200},
+    "/api/v1/health/info": {"get": 200},
+    "/api/v1/auth/register": {"post": 201},
+    "/api/v1/auth/login": {"post": 200},
+    "/api/v1/auth/refresh": {"post": 200},
+    "/api/v1/auth/me": {"get": 200},
+    "/api/v1/auth/change-password": {"post": 200},
+    "/api/v1/organizations/current": {"get": 200},
+    "/api/v1/organizations/{organization_id}": {"get": 200},
+    "/api/v1/users": {"get": 200, "post": 201},
+    "/api/v1/users/{user_id}": {"get": 200},
+    "/api/v1/users/{user_id}/role": {"patch": 200},
+    "/api/v1/users/{user_id}/status": {"patch": 200},
+    "/api/v1/products": {"get": 200, "post": 201},
+    "/api/v1/shipments": {"get": 200, "post": 201},
+    "/api/v1/shipments/{shipment_id}": {"get": 200},
+    "/api/v1/shipments/{shipment_id}/status": {"patch": 200},
     "/api/v1/shipments/{shipment_id}/telemetry": {
-        "get": "200",
-        "post": "201",
+        "get": 200,
+        "post": 201,
     },
-    "/api/v1/shipments/{shipment_id}/risk/score": {"post": "201"},
-    "/api/v1/risk/history": {"get": "200"},
-    "/api/v1/risk/model-info": {"get": "200"},
-    "/api/v1/risk/preview": {"post": "200"},
-    "/api/v1/warehouses": {"get": "200", "post": "201"},
-    "/api/v1/warehouses/nearby": {"get": "200"},
-    "/api/v1/buyers": {"get": "200", "post": "201"},
-    "/api/v1/buyers/{buyer_id}/orders": {"post": "201"},
-    "/api/v1/buyers/match": {"post": "200"},
-    "/api/v1/routes/compare": {"post": "200"},
-    "/api/v1/weather": {"get": "200"},
-    "/api/v1/rescue-cases": {"get": "200", "post": "201"},
-    "/api/v1/rescue-cases/{case_id}": {"get": "200"},
-    "/api/v1/rescue-cases/{case_id}/run-agent": {"post": "200"},
-    "/api/v1/rescue-cases/{case_id}/approve": {"post": "200"},
-    "/api/v1/rescue-cases/{case_id}/verify": {"post": "200"},
-    "/api/v1/audit-logs": {"get": "200"},
-    "/api/v1/knowledge/search": {"get": "200"},
-    "/api/v1/mcp/tools": {"get": "200"},
+    "/api/v1/shipments/{shipment_id}/risk/score": {"post": 201},
+    "/api/v1/shipments/{shipment_id}/risk/history": {"get": 200},
+    "/api/v1/risk/model-info": {"get": 200},
+    "/api/v1/risk/preview": {"post": 200},
+    "/api/v1/warehouses": {"get": 200, "post": 201},
+    "/api/v1/warehouses/nearby": {"get": 200},
+    "/api/v1/buyers": {"get": 200, "post": 201},
+    "/api/v1/buyers/{buyer_id}/orders": {"post": 201},
+    "/api/v1/buyers/match": {"post": 200},
+    "/api/v1/routes/compare": {"post": 200},
+    "/api/v1/weather": {"get": 200},
+    "/api/v1/rescue-cases": {"get": 200, "post": 201},
+    "/api/v1/rescue-cases/{case_id}": {"get": 200},
+    "/api/v1/rescue-cases/{case_id}/run-agent": {"post": 200},
+    "/api/v1/rescue-cases/{case_id}/approve": {"post": 200},
+    "/api/v1/rescue-cases/{case_id}/verify": {"post": 200},
+    "/api/v1/audit-logs": {"get": 200},
+    "/api/v1/knowledge/search": {"get": 200},
+    "/api/v1/mcp/tools": {"get": 200},
 }
 
 # The only operations reachable without authentication.
@@ -150,7 +150,7 @@ def test_expected_paths_methods_and_success_statuses(
         for method, status in expected.items():
             assert method in paths[path], f"missing {method} {path}"
             responses = paths[path][method].get("responses", {})
-            assert status in responses, (
+            assert str(status) in responses, (
                 f"{method} {path} no longer documents {status}"
             )
 
