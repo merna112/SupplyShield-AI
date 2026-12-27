@@ -51,7 +51,7 @@ EXPECTED_OPERATIONS: dict[str, dict[str, str]] = {
         "get": "200",
         "post": "201",
     },
-    "/api/v1/risk/score": {"post": "201"},
+    "/api/v1/shipments/{shipment_id}/risk/score": {"post": "201"},
     "/api/v1/risk/history": {"get": "200"},
     "/api/v1/risk/model-info": {"get": "200"},
     "/api/v1/risk/preview": {"post": "200"},
@@ -74,6 +74,7 @@ EXPECTED_OPERATIONS: dict[str, dict[str, str]] = {
 
 # The only operations reachable without authentication.
 PUBLIC_OPERATIONS: set[tuple[str, str]] = {
+    ("/", "get"),
     ("/api/v1/health/live", "get"),
     ("/api/v1/health/ready", "get"),
     ("/api/v1/health/info", "get"),
@@ -174,7 +175,7 @@ def test_operation_ids_are_present_and_unique(
     )
 
 
-def test_bearer_auth_protects_non_public_operations(
+def test_bearer_auth_scheme_protects_non_public_operations(
     openapi_spec: dict[str, Any],
 ) -> None:
     schemes = openapi_spec.get("components", {}).get("securitySchemes", {})
