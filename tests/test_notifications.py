@@ -1,7 +1,6 @@
 """Unit tests for dry-run, SMTP (Mailpit), and Telegram notification dispatchers."""
 
-from integrations.notifications import NotificationDispatcher
-from integrations.notifications import sanitize_subject
+from integrations.notifications import NotificationDispatcher, sanitize_subject
 
 
 def test_dry_run_records_simulated_status() -> None:
