@@ -32,3 +32,34 @@ def test_knowledge_and_mcp_endpoints_require_auth_and_respond(client: TestClient
     assert mcp_resp.status_code == 200
     assert len(mcp_resp.json()["tools"]) == 6
     assert mcp_resp.json()["observability"]["enabled"] is False
+
+
+def test_knowledge_and_mcp_openapi_schemas_are_typed(client: TestClient) -> None:
+    schema = client.get("/openapi.json").json()
+    paths = schema["paths"]
+    knowledge = paths["/api/v1/knowledge/search"]["get"]
+    knowledge_schema = knowledge["responses"]["200"]["content"][
+        "application/json"
+    ]["schema"]
+    assert knowledge_schema == {
+        "$ref": "#/components/schemas/KnowledgeSearchResponse"
+    }
+    mcp = paths["/api/v1/mcp/tools"]["get"]
+    mcp_schema = mcp["responses"]["200"]["content"]["application/json"][
+        "schema"
+    ]
+    assert mcp_schema == {"$ref": "#/components/schemas/MCPToolCatalogResponse"}
+    components = schema["components"]["schemas"]
+    assert set(components["KnowledgeSearchResponse"]["properties"]) == {
+        "query",
+        "product_filter",
+        "backend",
+        "results",
+        "notice",
+        "disclaimer",
+    }
+    assert set(components["MCPToolCatalogResponse"]["properties"]) == {
+        "server_name",
+        "tools",
+        "observability",
+    }
