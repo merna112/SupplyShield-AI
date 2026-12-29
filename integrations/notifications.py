@@ -7,6 +7,21 @@ from email.message import EmailMessage
 from typing import Any
 
 
+def sanitize_subject(subject: str) -> str:
+    """Return a single-line email subject safe for use in a header.
+
+    Carriage returns, line feeds, and other control characters are
+    replaced with spaces so caller-supplied text cannot inject extra
+    email headers. Runs of whitespace are collapsed, and leading or
+    trailing whitespace is removed.
+    """
+    cleaned = "".join(
+        " " if ord(character) < 32 or ord(character) == 127 else character
+        for character in subject
+    )
+    return " ".join(cleaned.split())
+
+
 class NotificationDispatcher:
     """Dispatch approved rescue alerts safely without throwing on external failures."""
 
@@ -39,7 +54,7 @@ class NotificationDispatcher:
             msg = EmailMessage()
             msg["From"] = self.smtp_from
             msg["To"] = recipient
-            msg["Subject"] = subject
+            msg["Subject"] = sanitize_subject(subject)
             msg.set_content(body)
             try:
                 with smtplib.SMTP(self.smtp_host, self.smtp_port, timeout=5) as server:
